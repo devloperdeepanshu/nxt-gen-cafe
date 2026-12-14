@@ -22,7 +22,13 @@ const backupRoutes = require('./routes/backup');
 
 function createApp() {
   const app = express();
-  app.use(cors());
+  app.use(
+    cors({
+      origin: true,
+      allowedHeaders: ['Content-Type', 'Authorization'],
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']
+    })
+  );
   app.use(express.json({ limit: '25mb' }));
 
   app.get('/api/health', (_req, res) => {

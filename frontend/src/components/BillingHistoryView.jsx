@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download, FileSpreadsheet, Search, Eye } from 'lucide-react';
-import { api, getStoredToken } from '../api';
+import { api } from '../api';
 import { formatCurrency, formatDateTime, formatDuration, formatTime } from '../utils/formatters';
 import { exportBillingHistoryExcel } from '../utils/exportUtils';
 
@@ -64,7 +64,7 @@ export default function BillingHistoryView({ onOpenInvoice, refreshTrigger }) {
   }, [q, preset, startDate, endDate, paymentMethod, paymentStatus, deviceType, page, refreshTrigger]);
 
   async function handleExportCsv() {
-    const qs = new URLSearchParams({
+    const blob = await api.downloadInvoicesCsv({
       q,
       preset,
       startDate: preset === 'custom' ? startDate : '',
@@ -73,10 +73,6 @@ export default function BillingHistoryView({ onOpenInvoice, refreshTrigger }) {
       paymentStatus,
       deviceType
     });
-    const res = await fetch(`/api/invoices/export?${qs.toString()}`, {
-      headers: { Authorization: `Bearer ${getStoredToken()}` }
-    });
-    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

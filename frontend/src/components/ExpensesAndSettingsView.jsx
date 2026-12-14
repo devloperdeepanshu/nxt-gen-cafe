@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Database, Download, KeyRound, Plus, Save, Trash2, Upload, UserPlus } from 'lucide-react';
-import { api, getStoredToken } from '../api';
+import { api } from '../api';
 import { formatCurrency, formatDate } from '../utils/formatters';
 
 export default function ExpensesAndSettingsView({
@@ -154,10 +154,7 @@ export default function ExpensesAndSettingsView({
   }
 
   async function handleDownloadBackup() {
-    const res = await fetch('/api/backup/export', {
-      headers: { Authorization: `Bearer ${getStoredToken()}` }
-    });
-    const blob = await res.blob();
+    const blob = await api.downloadBackupJson();
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

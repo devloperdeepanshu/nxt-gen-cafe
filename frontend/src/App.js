@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {
   api,
+  API_BASE,
   getStoredToken,
   getStoredUser,
   setStoredAuth,
@@ -116,7 +117,7 @@ export default function App() {
 
   useEffect(() => {
     if (!token) return;
-    const es = new EventSource(`/api/events?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(`${API_BASE}/events?token=${encodeURIComponent(token)}`);
     const triggerRefresh = () => {
       loadStations();
       loadBookings();

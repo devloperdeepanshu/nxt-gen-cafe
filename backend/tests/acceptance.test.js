@@ -199,8 +199,9 @@ async function runAcceptanceTests() {
 
     console.log('7. Simulating full server & MongoDB restart to verify persistence...');
     await new Promise((r) => server.close(r));
+    await mongoose.connection.db.admin().command({ fsync: 1 });
     await mongoose.disconnect();
-    await mongod.stop();
+    await mongod.stop({ doCleanup: false });
 
     mongod = await MongoMemoryServer.create({
       ...(binaryOpts ? { binary: binaryOpts } : {}),

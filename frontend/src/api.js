@@ -1,4 +1,20 @@
-const BASE = '/api';
+function resolveApiBase() {
+  const envUrl = (process.env.REACT_APP_API_URL || '').trim().replace(/\/+$/, '');
+  if (envUrl) {
+    return envUrl.endsWith('/api') ? envUrl : `${envUrl}/api`;
+  }
+  if (
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
+    return 'https://nxt-gen-cafe.onrender.com/api';
+  }
+  return '/api';
+}
+
+export const API_BASE = resolveApiBase();
+const BASE = API_BASE;
 
 export function getStoredToken() {
   return localStorage.getItem('ngc_token') || '';
@@ -142,5 +158,25 @@ export const api = {
   createExpense: (body) => request('/expenses', { method: 'POST', body: JSON.stringify(body) }),
   deleteExpense: (id) => request(`/expenses/${id}`, { method: 'DELETE' }),
 
-  restoreBackup: (body) => request('/backup/restore', { method: 'POST', body: JSON.stringify(body) })
+  restoreBackup: (body) => request('/backup/restore', { method: 'POST', body: JSON.stringify(body) }),
+
+  downloadInvoicesCsv: async (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+    });
+    const res = await fetch(`${BASE}/invoices/export?${qs.toString()}`, {
+      headers: { Authorization: `Bearer ${getStoredToken()}` }
+    });
+    if (!res.ok) throw new Error('Failed to export CSV');
+    return res.blob();
+  },
+
+  downloadBackupJson: async () => {
+    const res = await fetch(`${BASE}/backup/export`, {
+      headers: { Authorization: `Bearer ${getStoredToken()}` }
+    });
+    if (!res.ok) throw new Error('Failed to download backup');
+    return res.blob();
+  }
 };
